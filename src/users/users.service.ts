@@ -2,6 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update-user.dto';
 import { IUser } from './user.interface';
+import { UserQuery } from './dtos/userQuery.dto';
 
 @Injectable()
 export class UsersService {
@@ -17,17 +18,24 @@ export class UsersService {
     },
   ];
 
-  getUsers({ page, take }): IUser[] {
-    if (page === undefined) {
-      page = 1;
-    }
-    if (take === undefined) {
-      take = 30;
-    }
+  getUsers({ page, take, gender, email }: UserQuery): IUser[] {
     const start = (page - 1) * take;
     const stop = page * take;
 
-    const data = this.users.slice(start, stop);
+    const lowercaseGender = gender?.toLowerCase();
+    const lowercaseEmail = email?.toLowerCase();
+
+    const filteredUsers = this.users.filter((user) => {
+      const matchesGender =
+        !lowercaseGender ||
+        user.gender.toLowerCase().startsWith(lowercaseGender);
+      const matchesEmail =
+        !lowercaseEmail || user.email.toLowerCase().startsWith(lowercaseEmail);
+
+      return matchesGender && matchesEmail;
+    });
+
+    const data = filteredUsers.slice(start, stop);
     return data;
   }
 
