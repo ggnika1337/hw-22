@@ -13,14 +13,14 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update-user.dto';
-import { PaginationDto } from './dtos/pagination.dto';
+import { UserQuery } from './dtos/userQuery.dto';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  getUsers(@Query() PaginationDto: PaginationDto) {
+  getUsers(@Query() PaginationDto: UserQuery) {
     return this.usersService.getUsers(PaginationDto);
   }
 

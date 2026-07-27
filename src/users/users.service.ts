@@ -22,7 +22,7 @@ export class UsersService {
       page = 1;
     }
     if (take === undefined) {
-      take = 10;
+      take = 30;
     }
     const start = (page - 1) * take;
     const stop = page * take;

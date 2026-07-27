@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 
-export class PaginationDto {
+export class UserQuery {
   @IsOptional()
   @IsNumber()
   @Transform(({ value }) => Number(value))
@@ -14,4 +14,6 @@ export class PaginationDto {
   @Min(1)
   @Max(30)
   take: number = 30;
+
+  
 }

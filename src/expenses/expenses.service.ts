@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { IExpense } from './expense.interface';
 import { CreateExpenseDto } from './dtos/create-expense.dto';
 import { UpdateExpenseDto } from './dtos/update-expense.dto';
-import { PaginationDto } from './dtos/pagination.dto';
+import { ExpenseQueries } from './dtos/expenseQuery.dto';
 
 @Injectable()
 export class ExpensesService {
@@ -25,18 +25,31 @@ export class ExpensesService {
     },
   ];
 
-  getExpenses({ page, take }: PaginationDto): IExpense[] {
-    if (page === undefined) {
-      page = 1;
-    }
-    if (take === undefined) {
-      take = 10;
-    }
-    const start = (page - 1) * take;
-    const stop = page * take;
+  getExpenses({
+    category,
+    priceFrom,
+    priceTo,
+    page,
+    take,
+  }: ExpenseQueries): IExpense[] {
+    let data = this.expenses;
 
-    const data = this.expenses.slice(start, stop);
-    return data;
+    if (category) {
+      data = data.filter((expense) => expense.category === category);
+    }
+
+    if (priceFrom !== undefined) {
+      data = data.filter((expense) => expense.price >= priceFrom);
+    }
+
+    if (priceTo !== undefined) {
+      data = data.filter((expense) => expense.price <= priceTo);
+    }
+
+    const start = (page - 1) * take;
+    const end = page * take;
+
+    return data.slice(start, end);
   }
 
   createExpense(dto: CreateExpenseDto): IExpense {

@@ -3,8 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  HttpException,
-  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -14,15 +12,20 @@ import {
 import { ExpensesService } from './expenses.service';
 import { CreateExpenseDto } from './dtos/create-expense.dto';
 import { UpdateExpenseDto } from './dtos/update-expense.dto';
-import { PaginationDto } from './dtos/pagination.dto';
+import { ExpenseQueries } from './dtos/expenseQuery.dto';
+import { CreateExpensePipe } from './pipes/create-expense.pipe';
 
 @Controller('expenses')
 export class ExpensesController {
   constructor(private readonly expensesService: ExpensesService) {}
 
   @Get()
-  getExpenses(@Query() PaginationDto: PaginationDto) {
-    console.log(PaginationDto);
+  getExpenses(
+    @Query('category') category: ExpenseQueries,
+    @Query('priceFrom') priceFrom: ExpenseQueries,
+    @Query('priceTo') priceTo: ExpenseQueries,
+    @Query() PaginationDto: ExpenseQueries,
+  ) {
     return this.expensesService.getExpenses(PaginationDto);
   }
 
@@ -32,19 +35,9 @@ export class ExpensesController {
   }
 
   @Post()
-  createExpense(@Body() createExpenseDto: CreateExpenseDto) {
-    if (
-      !createExpenseDto.category ||
-      !createExpenseDto.productName ||
-      !createExpenseDto.quantity ||
-      !createExpenseDto.price
-    ) {
-      throw new HttpException(
-        'Required fields are missing',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
+  createExpense(
+    @Body(new CreateExpensePipe()) createExpenseDto: CreateExpenseDto,
+  ) {
     return this.expensesService.createExpense(createExpenseDto);
   }
 
