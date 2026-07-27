@@ -27,18 +27,6 @@ export class UsersController {
   @Post()
   // req.body
   createUser(@Body() createUserDto: CreateUserDto) {
-    if (
-      !createUserDto.firstName ||
-      !createUserDto.lastName ||
-      !createUserDto.email ||
-      !createUserDto.age ||
-      !createUserDto.gender
-    ) {
-      throw new HttpException(
-        'Required fields are missing',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
     return this.usersService.createUser({
       firstName: createUserDto.firstName,
       lastName: createUserDto.lastName,
